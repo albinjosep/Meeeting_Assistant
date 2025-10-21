@@ -44,8 +44,8 @@ export default function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              href="/"
-              isActive={isActive('/')}
+              href="/dashboard"
+              isActive={isActive('/dashboard')}
               tooltip="Dashboard"
             >
               <LayoutDashboard />
