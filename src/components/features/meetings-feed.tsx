@@ -133,7 +133,7 @@ export default function MeetingsFeed() {
     try {
       for (const [task, ownerName] of Object.entries(recap.ownerAssignments)) {
         // In a real app, you'd resolve ownerName to a userId. For now, assign to current user.
-        await addDocumentNonBlocking(actionItemsRef, {
+        addDocumentNonBlocking(actionItemsRef, {
           description: task,
           ownerId: ownerId,
           dueDate: dueDate.toISOString(),
