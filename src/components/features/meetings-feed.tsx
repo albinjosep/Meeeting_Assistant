@@ -192,7 +192,7 @@ export default function MeetingsFeed() {
                   <div>
                     <h4 className="font-semibold">{meeting.title}</h4>
                     <p className="text-sm text-muted-foreground">
-                      {format(meeting.startTime, 'PPPP')}
+                      {format(meeting.startTime, 'MM/dd/yyyy')}
                     </p>
                   </div>
                 </div>
