@@ -17,10 +17,12 @@ import {
   ListTodo,
   LogOut,
   Settings,
+  Brain,
 } from 'lucide-react';
 import { Logo } from '../icons/logo';
 import { useAuth, useUser } from '@/firebase';
 import { usePathname } from 'next/navigation';
+import Link from 'next/link';
 import { signOut } from 'firebase/auth';
 
 export default function AppSidebar() {
@@ -52,30 +54,46 @@ export default function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              href="/dashboard"
+              asChild
               isActive={isActive('/dashboard')}
               tooltip="Dashboard"
             >
-              <LayoutDashboard />
-              <span>Dashboard</span>
+              <Link href="/dashboard">
+                <LayoutDashboard />
+                <span>Dashboard</span>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton href="/meetings" isActive={isActive('/meetings')} tooltip="Meetings">
-              <Calendar />
-              <span>Meetings</span>
+            <SidebarMenuButton asChild isActive={isActive('/meetings')} tooltip="Meetings">
+              <Link href="/meetings">
+                <Calendar />
+                <span>Meetings</span>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton href="/actions" isActive={isActive('/actions')} tooltip="Action Items">
-              <ListTodo />
-              <span>Action Items</span>
+            <SidebarMenuButton asChild isActive={isActive('/live-intelligence')} tooltip="Live Intelligence">
+              <Link href="/live-intelligence">
+                <Brain />
+                <span>Live Intelligence</span>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton href="/integrations" isActive={isActive('/integrations')} tooltip="Integrations">
-              <Cable />
-              <span>Integrations</span>
+            <SidebarMenuButton asChild isActive={isActive('/actions')} tooltip="Action Items">
+              <Link href="/actions">
+                <ListTodo />
+                <span>Action Items</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild isActive={isActive('/integrations')} tooltip="Integrations">
+              <Link href="/integrations">
+                <Cable />
+                <span>Integrations</span>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -83,9 +101,11 @@ export default function AppSidebar() {
       <SidebarFooter className="p-2">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton href="#" isActive={false} tooltip="Settings">
-              <Settings />
-              <span>Settings</span>
+            <SidebarMenuButton asChild isActive={false} tooltip="Settings">
+              <Link href="#">
+                <Settings />
+                <span>Settings</span>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
