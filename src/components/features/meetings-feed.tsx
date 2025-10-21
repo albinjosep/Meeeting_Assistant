@@ -34,7 +34,7 @@ import { generateAutomatedMeetingRecap } from '@/ai/flows/generate-automated-mee
 import { ScrollArea } from '../ui/scroll-area';
 import { Separator } from '../ui/separator';
 import { Badge } from '../ui/badge';
-import { useCollection, useFirestore, useUser } from '@/firebase';
+import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { collection, query, where, Timestamp } from 'firebase/firestore';
 
 type Brief = {
@@ -65,14 +65,17 @@ export default function MeetingsFeed() {
   const { user } = useUser();
   const firestore = useFirestore();
 
-  const meetingsQuery = user
-    ? query(
-        collection(firestore, 'meetings'),
-        where('attendeeIds', 'array-contains', user.uid)
-      )
-    : null;
+  const meetingsQuery = useMemoFirebase(() => 
+    user
+      ? query(
+          collection(firestore, 'meetings'),
+          where('attendeeIds', 'array-contains', user.uid)
+        )
+      : null,
+    [user, firestore]
+  );
 
-  const { data: meetings, isLoading } = useCollection<Meeting>(meetingsQuery!);
+  const { data: meetings, isLoading } = useCollection<Meeting>(meetingsQuery);
 
   useEffect(() => {
     setIsClient(true);

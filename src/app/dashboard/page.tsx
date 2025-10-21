@@ -16,32 +16,37 @@ import { Calendar, ListTodo } from 'lucide-react';
 import ActionTracker from '@/components/features/action-tracker';
 import MeetingsFeed from '@/components/features/meetings-feed';
 import LiveMeetingCueCards from '@/components/features/live-meeting-cue-cards';
-import { useUser } from '@/firebase';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { collection, query, where } from 'firebase/firestore';
-import { useFirestore, useCollection } from '@/firebase';
 
 export default function DashboardPage() {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const firestore = useFirestore();
 
-  const meetingsQuery = user
-    ? query(
-        collection(firestore, 'meetings'),
-        where('attendeeIds', 'array-contains', user.uid)
-      )
-    : null;
-  const { data: meetings } = useCollection(meetingsQuery!);
+  const meetingsQuery = useMemoFirebase(() => 
+    user
+      ? query(
+          collection(firestore, 'meetings'),
+          where('attendeeIds', 'array-contains', user.uid)
+        )
+      : null,
+    [user, firestore]
+  );
+  const { data: meetings } = useCollection(meetingsQuery);
 
-  const actionItemsQuery = user
-    ? query(
-        collection(firestore, 'actionItems'),
-        where('ownerId', '==', user.uid)
-      )
-    : null;
-  const { data: actionItems } = useCollection(actionItemsQuery!);
+  const actionItemsQuery = useMemoFirebase(() => 
+    user
+      ? query(
+          collection(firestore, 'actionItems'),
+          where('ownerId', '==', user.uid)
+        )
+      : null,
+    [user, firestore]
+  );
+  const { data: actionItems } = useCollection(actionItemsQuery);
 
   useEffect(() => {
     if (!isUserLoading && !user) {

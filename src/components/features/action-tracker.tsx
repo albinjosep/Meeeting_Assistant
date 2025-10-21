@@ -27,7 +27,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { MoreHorizontal } from 'lucide-react';
 import { Button } from '../ui/button';
-import { useCollection, useFirestore, useUser } from '@/firebase';
+import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { collection, query, where, doc } from 'firebase/firestore';
 import { updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
@@ -36,13 +36,16 @@ export default function ActionTracker() {
   const { user } = useUser();
   const firestore = useFirestore();
 
-  const actionItemsQuery = user
-    ? query(
-        collection(firestore, 'actionItems'),
-        where('ownerId', '==', user.uid)
-      )
-    : null;
-  const { data: actionItems, isLoading } = useCollection(actionItemsQuery!);
+  const actionItemsQuery = useMemoFirebase(() => 
+    user
+      ? query(
+          collection(firestore, 'actionItems'),
+          where('ownerId', '==', user.uid)
+        )
+      : null,
+    [user, firestore]
+  );
+  const { data: actionItems, isLoading } = useCollection(actionItemsQuery);
 
   useEffect(() => {
     setIsClient(true);
