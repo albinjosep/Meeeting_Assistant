@@ -13,10 +13,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth, useUser } from '@/firebase';
-import {
-  initiateEmailSignIn,
-  initiateEmailSignUp,
-} from '@/firebase/non-blocking-login';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
+import { FirebaseError } from 'firebase/app';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -34,7 +32,7 @@ export default function LoginPage() {
     }
   }, [user, isUserLoading, router]);
 
-  const handleSignIn = () => {
+  const handleSignIn = async () => {
     if (!email || !password) {
       toast({
         variant: 'destructive',
@@ -43,10 +41,28 @@ export default function LoginPage() {
       });
       return;
     }
-    initiateEmailSignIn(auth, email, password);
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      // onAuthStateChanged will handle the redirect
+    } catch (error) {
+      if (error instanceof FirebaseError && error.code === 'auth/invalid-credential') {
+        toast({
+          variant: 'destructive',
+          title: 'Login Failed',
+          description: 'Incorrect email or password. Please try again.',
+        });
+      } else {
+        toast({
+          variant: 'destructive',
+          title: 'Login Failed',
+          description: 'An unexpected error occurred.',
+        });
+        console.error(error);
+      }
+    }
   };
 
-  const handleSignUp = () => {
+  const handleSignUp = async () => {
     if (!email || !password) {
       toast({
         variant: 'destructive',
@@ -55,7 +71,25 @@ export default function LoginPage() {
       });
       return;
     }
-    initiateEmailSignUp(auth, email, password);
+    try {
+        await createUserWithEmailAndPassword(auth, email, password);
+        // onAuthStateChanged will handle the redirect
+    } catch (error) {
+       if (error instanceof FirebaseError && error.code === 'auth/email-already-in-use') {
+        toast({
+            variant: 'destructive',
+            title: 'Sign Up Failed',
+            description: 'This email is already in use. Please sign in.',
+        });
+       } else {
+        toast({
+            variant: 'destructive',
+            title: 'Sign Up Failed',
+            description: 'An unexpected error occurred during sign up.',
+        });
+        console.error(error);
+       }
+    }
   };
 
   if (isUserLoading || user) {
