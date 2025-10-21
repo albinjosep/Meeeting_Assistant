@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
 import { useAuth, useUser } from '@/firebase';
 import {
   initiateEmailSignIn,
@@ -25,6 +26,7 @@ export default function LoginPage() {
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const { toast } = useToast();
 
   useEffect(() => {
     if (!isUserLoading && user) {
@@ -33,10 +35,26 @@ export default function LoginPage() {
   }, [user, isUserLoading, router]);
 
   const handleSignIn = () => {
+    if (!email || !password) {
+      toast({
+        variant: 'destructive',
+        title: 'Login Failed',
+        description: 'Please enter both email and password.',
+      });
+      return;
+    }
     initiateEmailSignIn(auth, email, password);
   };
 
   const handleSignUp = () => {
+    if (!email || !password) {
+      toast({
+        variant: 'destructive',
+        title: 'Sign Up Failed',
+        description: 'Please enter both email and password.',
+      });
+      return;
+    }
     initiateEmailSignUp(auth, email, password);
   };
 
