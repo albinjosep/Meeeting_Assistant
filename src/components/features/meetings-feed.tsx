@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Card,
   CardContent,
@@ -52,6 +52,11 @@ export default function MeetingsFeed() {
   const [brief, setBrief] = useState<Brief | null>(null);
   const [recap, setRecap] = useState<Recap | null>(null);
   const [loading, setLoading] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const upcomingMeetings = meetings.filter((m) => m.status === 'upcoming');
   const pastMeetings = meetings.filter((m) => m.status === 'past');
@@ -119,7 +124,7 @@ export default function MeetingsFeed() {
                   <div>
                     <h4 className="font-semibold">{meeting.title}</h4>
                     <p className="text-sm text-muted-foreground">
-                      {format(meeting.startTime, 'p')}
+                      {isClient ? format(meeting.startTime, 'p') : '...'}
                     </p>
                   </div>
                 </div>

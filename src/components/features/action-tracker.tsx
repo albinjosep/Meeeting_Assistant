@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import {
   Card,
   CardContent,
@@ -29,6 +30,12 @@ import { MoreHorizontal } from 'lucide-react';
 import { Button } from '../ui/button';
 
 export default function ActionTracker() {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   const sortedActionItems = [...actionItems].sort(
     (a, b) => a.dueDate.getTime() - b.dueDate.getTime()
   );
@@ -72,7 +79,7 @@ export default function ActionTracker() {
                     {item.status}
                   </Badge>
                 </TableCell>
-                <TableCell>{format(item.dueDate, 'MMM d')}</TableCell>
+                <TableCell>{isClient ? format(item.dueDate, 'MMM d') : '...'}</TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
