@@ -22,6 +22,8 @@ import {
   AlertTriangle,
   ListTodo,
   Share2,
+  Lightbulb,
+  Smile,
 } from 'lucide-react';
 import {
   Dialog,
@@ -35,6 +37,7 @@ import { generatePreMeetingBrief } from '@/ai/flows/generate-pre-meeting-brief';
 import { generateAutomatedMeetingRecap } from '@/ai/flows/generate-automated-meeting-recap';
 import { ScrollArea } from '../ui/scroll-area';
 import { Separator } from '../ui/separator';
+import { Badge } from '../ui/badge';
 
 type Brief = {
   brief: string;
@@ -46,6 +49,8 @@ type Recap = {
   decisions: string[];
   risks: string[];
   ownerAssignments: Record<string, string>;
+  sentiment: string;
+  knowledgeGaps: string[];
 };
 
 export default function MeetingsFeed() {
@@ -63,6 +68,7 @@ export default function MeetingsFeed() {
 
   const handleGenerateBrief = async () => {
     setLoading(true);
+    setBrief(null);
     try {
       const result = await generatePreMeetingBrief({
         emailData: 'Recent emails with Acme Corp discuss pricing and features.',
@@ -80,6 +86,7 @@ export default function MeetingsFeed() {
 
   const handleGenerateRecap = async () => {
     setLoading(true);
+    setRecap(null);
     try {
       const result = await generateAutomatedMeetingRecap({
         meetingTranscript: mockTranscript,
@@ -115,10 +122,10 @@ export default function MeetingsFeed() {
                 <div className="flex items-center gap-4">
                   <div className="flex flex-col items-center">
                     <p className="text-sm font-medium text-primary">
-                      {format(meeting.startTime, 'MMM')}
+                      {isClient ? format(meeting.startTime, 'MMM') : '...'}
                     </p>
                     <p className="text-xl font-bold text-foreground">
-                      {format(meeting.startTime, 'd')}
+                      {isClient ? format(meeting.startTime, 'd') : '..'}
                     </p>
                   </div>
                   <div>
@@ -188,16 +195,18 @@ export default function MeetingsFeed() {
                 <div className="flex items-center gap-4">
                   <div className="flex flex-col items-center opacity-70">
                     <p className="text-sm font-medium">
-                      {format(meeting.startTime, 'MMM')}
+                      {isClient ? format(meeting.startTime, 'MMM') : '...'}
                     </p>
                     <p className="text-xl font-bold">
-                      {format(meeting.startTime, 'd')}
+                      {isClient ? format(meeting.startTime, 'd') : '..'}
                     </p>
                   </div>
                   <div>
                     <h4 className="font-semibold">{meeting.title}</h4>
                     <p className="text-sm text-muted-foreground">
-                      {format(meeting.startTime, 'MM/dd/yyyy')}
+                      {isClient
+                        ? format(meeting.startTime, 'MM/dd/yyyy')
+                        : '...'}
                     </p>
                   </div>
                 </div>
@@ -235,6 +244,13 @@ export default function MeetingsFeed() {
                             </p>
                           </div>
                           <Separator />
+                           <div>
+                            <h3 className="font-semibold flex items-center gap-2 mb-2">
+                              <Smile /> Sentiment
+                            </h3>
+                            <Badge variant="secondary">{recap.sentiment}</Badge>
+                          </div>
+                          <Separator />
                           <div className="grid grid-cols-2 gap-6">
                             <div className="space-y-2">
                               <h3 className="font-semibold flex items-center gap-2">
@@ -258,6 +274,17 @@ export default function MeetingsFeed() {
                             </div>
                           </div>
                            <Separator />
+                           <div>
+                            <h3 className="font-semibold flex items-center gap-2 mb-2">
+                              <Lightbulb /> Knowledge Gaps
+                            </h3>
+                            <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+                              {recap.knowledgeGaps.map((g, i) => (
+                                <li key={i}>{g}</li>
+                              ))}
+                            </ul>
+                          </div>
+                          <Separator />
                           <div>
                             <h3 className="font-semibold flex items-center gap-2 mb-2">
                               <ListTodo /> Action Items

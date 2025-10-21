@@ -28,6 +28,8 @@ const GenerateAutomatedMeetingRecapOutputSchema = z.object({
     .describe(
       'A map of action items to the assigned owner. The keys of the map are the action items, and the values are the names of the assigned owners.'
     ),
+  sentiment: z.string().describe('Overall meeting sentiment analysis.'),
+  knowledgeGaps: z.array(z.string()).describe('Knowledge gaps identified during the meeting.'),
 });
 export type GenerateAutomatedMeetingRecapOutput = z.infer<
   typeof GenerateAutomatedMeetingRecapOutputSchema
@@ -45,7 +47,7 @@ const prompt = ai.definePrompt({
   output: {schema: GenerateAutomatedMeetingRecapOutputSchema},
   prompt: `You are an AI assistant tasked with generating a meeting recap from a transcript.
 
-  Your output will be used to create an automated summary, list decisions made, highlight risks, and assign owners to action items.
+  Your output will be used to create an automated summary, list decisions made, highlight risks, identify knowledge gaps, analyze sentiment and assign owners to action items.
 
   Analyze the following meeting transcript:
   {{{meetingTranscript}}}
@@ -56,21 +58,14 @@ const prompt = ai.definePrompt({
 
   Identify any risks that were discussed during the meeting. List each risk in a bullet point.
 
+  Identify any knowledge gaps that were surfaced during the meeting.
+
+  Analyze the overall sentiment of the meeting (e.g., Positive, Neutral, Negative).
+
   Determine the action items discussed in the meeting, and assign an owner to each action item. Represent the assignments as a JSON map of action items to owner names. Be as concise as possible with action items.
 
   Ensure that the recap, decisions, risks, and owner assignments are extracted directly from the transcript.
-  Format output as JSON:
-  \`\`\`json
-  {
-    "recap": "...",
-    "decisions": ["...", "..."],
-    "risks": ["...", "..."],
-    "ownerAssignments": {
-      "action item": "owner name",
-      "action item": "owner name"
-    }
-  }
-  \`\`\``,
+  Format output as JSON.`,
 });
 
 const generateAutomatedMeetingRecapFlow = ai.defineFlow(
