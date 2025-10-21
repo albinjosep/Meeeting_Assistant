@@ -34,8 +34,9 @@ import { generateAutomatedMeetingRecap } from '@/ai/flows/generate-automated-mee
 import { ScrollArea } from '../ui/scroll-area';
 import { Separator } from '../ui/separator';
 import { Badge } from '../ui/badge';
-import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
+import { useCollection, useFirestore, useUser, useMemoFirebase, addDocumentNonBlocking } from '@/firebase';
 import { collection, query, where, Timestamp } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 type Brief = {
   brief: string;
@@ -64,9 +65,10 @@ export default function MeetingsFeed() {
   const [isClient, setIsClient] = useState(false);
   const { user } = useUser();
   const firestore = useFirestore();
+  const { toast } = useToast();
 
   const meetingsQuery = useMemoFirebase(() => 
-    user
+    user && firestore
       ? query(
           collection(firestore, 'meetings'),
           where('attendeeIds', 'array-contains', user.uid)
@@ -116,6 +118,39 @@ export default function MeetingsFeed() {
       console.error(e);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSyncAndShare = async () => {
+    if (!recap || !user || !firestore) return;
+
+    const actionItemsRef = collection(firestore, 'users', user.uid, 'actionItems');
+    
+    const ownerId = user.uid; // Assign to current user for prototype
+    const dueDate = new Date();
+    dueDate.setDate(dueDate.getDate() + 7); // Due in 7 days
+
+    try {
+      for (const [task, ownerName] of Object.entries(recap.ownerAssignments)) {
+        // In a real app, you'd resolve ownerName to a userId. For now, assign to current user.
+        await addDocumentNonBlocking(actionItemsRef, {
+          description: task,
+          ownerId: ownerId,
+          dueDate: dueDate.toISOString(),
+          status: 'To Do',
+        });
+      }
+      toast({
+        title: "Action Items Synced",
+        description: "New action items have been added to your tracker.",
+      });
+    } catch (error) {
+       toast({
+        variant: "destructive",
+        title: "Sync Failed",
+        description: "Could not create action items.",
+      });
+      console.error("Error creating action items: ", error);
     }
   };
 
@@ -322,7 +357,7 @@ export default function MeetingsFeed() {
                           </div>
                            <Separator />
                            <div className="flex justify-end">
-                            <Button><Share2 className="mr-2 h-4 w-4" /> Sync & Share</Button>
+                            <Button onClick={handleSyncAndShare}><Share2 className="mr-2 h-4 w-4" /> Sync & Share</Button>
                            </div>
                         </div>
                       </ScrollArea>
