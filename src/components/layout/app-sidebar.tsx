@@ -21,7 +21,7 @@ import {
 import { Logo } from '../icons/logo';
 import { useAuth, useUser } from '@/firebase';
 import { usePathname } from 'next/navigation';
-import { getAuth, signOut } from 'firebase/auth';
+import { signOut } from 'firebase/auth';
 
 export default function AppSidebar() {
   const pathname = usePathname();
@@ -61,19 +61,19 @@ export default function AppSidebar() {
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton href="#" isActive={false} tooltip="Meetings">
+            <SidebarMenuButton href="/meetings" isActive={isActive('/meetings')} tooltip="Meetings">
               <Calendar />
               <span>Meetings</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton href="#" isActive={false} tooltip="Action Items">
+            <SidebarMenuButton href="/actions" isActive={isActive('/actions')} tooltip="Action Items">
               <ListTodo />
               <span>Action Items</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton href="#" isActive={false} tooltip="Integrations">
+            <SidebarMenuButton href="/integrations" isActive={isActive('/integrations')} tooltip="Integrations">
               <Cable />
               <span>Integrations</span>
             </SidebarMenuButton>

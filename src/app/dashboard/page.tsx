@@ -10,8 +10,6 @@ import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import AppSidebar from '@/components/layout/app-sidebar';
 import Header from '@/components/layout/header';
 import { Calendar, ListTodo } from 'lucide-react';
-import ActionTracker from '@/components/features/action-tracker';
-import MeetingsFeed from '@/components/features/meetings-feed';
 import LiveMeetingCueCards from '@/components/features/live-meeting-cue-cards';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
@@ -97,14 +95,6 @@ export default function DashboardPage() {
                 </p>
               </CardContent>
             </Card>
-          </div>
-          <div className="grid gap-8 lg:grid-cols-5">
-            <div className="lg:col-span-3">
-              <ActionTracker />
-            </div>
-            <div className="lg:col-span-2">
-              <MeetingsFeed />
-            </div>
           </div>
 
           <LiveMeetingCueCards />
