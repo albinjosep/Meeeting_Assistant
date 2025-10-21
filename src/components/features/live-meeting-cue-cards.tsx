@@ -8,7 +8,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { ScrollArea } from '../ui/scroll-area';
-import { mockTranscript } from '@/lib/data';
+import { mockTranscript } from '@/lib/mock-data';
 import { provideLiveMeetingCueCards } from '@/ai/flows/provide-live-meeting-cue-cards';
 import { Lightbulb, Loader } from 'lucide-react';
 import { Button } from '../ui/button';
