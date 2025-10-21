@@ -12,19 +12,53 @@ import {
 } from '@/components/ui/sidebar';
 import AppSidebar from '@/components/layout/app-sidebar';
 import Header from '@/components/layout/header';
-import { actionItems, meetings } from '@/lib/data';
 import { Calendar, ListTodo } from 'lucide-react';
 import ActionTracker from '@/components/features/action-tracker';
 import MeetingsFeed from '@/components/features/meetings-feed';
 import LiveMeetingCueCards from '@/components/features/live-meeting-cue-cards';
+import { useUser } from '@/firebase';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { collection, query, where } from 'firebase/firestore';
+import { useFirestore, useCollection } from '@/firebase';
 
 export default function DashboardPage() {
-  const upcomingMeetings = meetings.filter(
-    (m) => m.status === 'upcoming'
-  ).length;
-  const openActionItems = actionItems.filter(
-    (item) => item.status !== 'Done'
-  ).length;
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+  const firestore = useFirestore();
+
+  const meetingsQuery = user
+    ? query(
+        collection(firestore, 'meetings'),
+        where('attendeeIds', 'array-contains', user.uid)
+      )
+    : null;
+  const { data: meetings } = useCollection(meetingsQuery!);
+
+  const actionItemsQuery = user
+    ? query(
+        collection(firestore, 'actionItems'),
+        where('ownerId', '==', user.uid)
+      )
+    : null;
+  const { data: actionItems } = useCollection(actionItemsQuery!);
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
+
+  if (isUserLoading || !user) {
+    return <div>Loading...</div>;
+  }
+
+  const upcomingMeetings =
+    meetings?.filter(
+      (m) => new Date(m.startTime) > new Date()
+    ).length || 0;
+  const openActionItems =
+    actionItems?.filter((item) => item.status !== 'Done').length || 0;
 
   return (
     <SidebarProvider>

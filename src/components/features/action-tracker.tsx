@@ -17,7 +17,6 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { actionItems } from '@/lib/data';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import {
@@ -28,17 +27,44 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { MoreHorizontal } from 'lucide-react';
 import { Button } from '../ui/button';
+import { useCollection, useFirestore, useUser } from '@/firebase';
+import { collection, query, where, doc } from 'firebase/firestore';
+import { updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 export default function ActionTracker() {
   const [isClient, setIsClient] = useState(false);
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const actionItemsQuery = user
+    ? query(
+        collection(firestore, 'actionItems'),
+        where('ownerId', '==', user.uid)
+      )
+    : null;
+  const { data: actionItems, isLoading } = useCollection(actionItemsQuery!);
 
   useEffect(() => {
     setIsClient(true);
   }, []);
 
-  const sortedActionItems = [...actionItems].sort(
-    (a, b) => a.dueDate.getTime() - b.dueDate.getTime()
-  );
+  const handleUpdateStatus = (id: string, status: string) => {
+    if (!firestore) return;
+    const itemRef = doc(firestore, 'actionItems', id);
+    updateDocumentNonBlocking(itemRef, { status });
+  };
+  
+  const handleDelete = (id: string) => {
+    if (!firestore) return;
+    const itemRef = doc(firestore, 'actionItems', id);
+    deleteDocumentNonBlocking(itemRef);
+  };
+
+  const sortedActionItems = actionItems
+    ? [...actionItems].sort(
+        (a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()
+      )
+    : [];
 
   return (
     <Card>
@@ -60,15 +86,16 @@ export default function ActionTracker() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {sortedActionItems.map((item) => (
+            {isLoading && <TableRow><TableCell colSpan={5}>Loading...</TableCell></TableRow>}
+            {!isLoading && sortedActionItems.map((item) => (
               <TableRow key={item.id}>
-                <TableCell className="font-medium">{item.task}</TableCell>
-                <TableCell>{item.owner}</TableCell>
+                <TableCell className="font-medium">{item.description}</TableCell>
+                <TableCell>{item.ownerName || 'Unassigned'}</TableCell>
                 <TableCell>
                   <Badge
                     className={cn({
                       'bg-green-500/20 text-green-700 hover:bg-green-500/30 dark:bg-green-500/10 dark:text-green-400':
-                        item.status === 'Done',
+                        item.status === 'Completed',
                       'bg-yellow-500/20 text-yellow-700 hover:bg-yellow-500/30 dark:bg-yellow-500/10 dark:text-yellow-400':
                         item.status === 'In Progress',
                       'bg-blue-500/20 text-blue-700 hover:bg-blue-500/30 dark:bg-blue-500/10 dark:text-blue-400':
@@ -79,7 +106,7 @@ export default function ActionTracker() {
                     {item.status}
                   </Badge>
                 </TableCell>
-                <TableCell>{isClient ? format(item.dueDate, 'MMM d') : '...'}</TableCell>
+                <TableCell>{isClient ? format(new Date(item.dueDate), 'MMM d') : '...'}</TableCell>
                 <TableCell className="text-right">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -88,9 +115,10 @@ export default function ActionTracker() {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem>Mark as Done</DropdownMenuItem>
-                      <DropdownMenuItem>Edit</DropdownMenuItem>
-                      <DropdownMenuItem className="text-destructive">
+                      <DropdownMenuItem onClick={() => handleUpdateStatus(item.id, 'Completed')}>Mark as Done</DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleUpdateStatus(item.id, 'In Progress')}>Mark as In Progress</DropdownMenuItem>
+                       <DropdownMenuItem onClick={() => handleUpdateStatus(item.id, 'To Do')}>Mark as To Do</DropdownMenuItem>
+                      <DropdownMenuItem className="text-destructive" onClick={() => handleDelete(item.id)}>
                         Delete
                       </DropdownMenuItem>
                     </DropdownMenuContent>

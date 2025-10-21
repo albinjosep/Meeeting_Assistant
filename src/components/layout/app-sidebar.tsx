@@ -15,15 +15,23 @@ import {
   Calendar,
   LayoutDashboard,
   ListTodo,
+  LogOut,
   Settings,
 } from 'lucide-react';
 import { Logo } from '../icons/logo';
-import { user } from '@/lib/data';
+import { useAuth, useUser } from '@/firebase';
 import { usePathname } from 'next/navigation';
+import { getAuth, signOut } from 'firebase/auth';
 
 export default function AppSidebar() {
   const pathname = usePathname();
+  const { user } = useUser();
+  const auth = useAuth();
   const isActive = (path: string) => pathname === path;
+
+  const handleSignOut = () => {
+    signOut(auth);
+  };
 
   return (
     <Sidebar>
@@ -83,10 +91,18 @@ export default function AppSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton>
               <Avatar className="h-7 w-7">
-                <AvatarImage src={user.avatar.imageUrl} alt={user.name} />
-                <AvatarFallback>{user.initials}</AvatarFallback>
+                {user?.photoURL && <AvatarImage src={user.photoURL} alt={user.displayName || ''} />}
+                <AvatarFallback>
+                  {user?.displayName?.charAt(0) || user?.email?.charAt(0)}
+                </AvatarFallback>
               </Avatar>
-              <span className="truncate">{user.name}</span>
+              <span className="truncate">{user?.displayName || user?.email}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+           <SidebarMenuItem>
+            <SidebarMenuButton onClick={handleSignOut} tooltip="Sign Out">
+              <LogOut />
+              <span>Sign Out</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

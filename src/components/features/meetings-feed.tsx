@@ -8,15 +8,11 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { meetings, mockTranscript } from '@/lib/data';
+import { mockTranscript } from '@/lib/mock-data';
 import { format } from 'date-fns';
-import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import {
   BrainCircuit,
-  Calendar,
-  Clock,
   FileText,
-  Users,
   Briefcase,
   CheckCircle,
   AlertTriangle,
@@ -38,6 +34,8 @@ import { generateAutomatedMeetingRecap } from '@/ai/flows/generate-automated-mee
 import { ScrollArea } from '../ui/scroll-area';
 import { Separator } from '../ui/separator';
 import { Badge } from '../ui/badge';
+import { useCollection, useFirestore, useUser } from '@/firebase';
+import { collection, query, where, Timestamp } from 'firebase/firestore';
 
 type Brief = {
   brief: string;
@@ -53,18 +51,37 @@ type Recap = {
   knowledgeGaps: string[];
 };
 
+type Meeting = {
+  id: string;
+  title: string;
+  startTime: Timestamp;
+};
+
 export default function MeetingsFeed() {
   const [brief, setBrief] = useState<Brief | null>(null);
   const [recap, setRecap] = useState<Recap | null>(null);
   const [loading, setLoading] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const meetingsQuery = user
+    ? query(
+        collection(firestore, 'meetings'),
+        where('attendeeIds', 'array-contains', user.uid)
+      )
+    : null;
+
+  const { data: meetings, isLoading } = useCollection<Meeting>(meetingsQuery!);
 
   useEffect(() => {
     setIsClient(true);
   }, []);
 
-  const upcomingMeetings = meetings.filter((m) => m.status === 'upcoming');
-  const pastMeetings = meetings.filter((m) => m.status === 'past');
+  const upcomingMeetings =
+    meetings?.filter((m) => m.startTime.toDate() > new Date()) || [];
+  const pastMeetings =
+    meetings?.filter((m) => m.startTime.toDate() <= new Date()) || [];
 
   const handleGenerateBrief = async () => {
     setLoading(true);
@@ -114,7 +131,8 @@ export default function MeetingsFeed() {
             <TabsTrigger value="past">History</TabsTrigger>
           </TabsList>
           <TabsContent value="upcoming" className="space-y-4 pt-4">
-            {upcomingMeetings.map((meeting) => (
+            {isLoading && <p>Loading...</p>}
+            {!isLoading && upcomingMeetings.map((meeting) => (
               <div
                 key={meeting.id}
                 className="flex items-center justify-between"
@@ -122,16 +140,16 @@ export default function MeetingsFeed() {
                 <div className="flex items-center gap-4">
                   <div className="flex flex-col items-center">
                     <p className="text-sm font-medium text-primary">
-                      {isClient ? format(meeting.startTime, 'MMM') : '...'}
+                      {isClient ? format(meeting.startTime.toDate(), 'MMM') : '...'}
                     </p>
                     <p className="text-xl font-bold text-foreground">
-                      {isClient ? format(meeting.startTime, 'd') : '..'}
+                      {isClient ? format(meeting.startTime.toDate(), 'd') : '..'}
                     </p>
                   </div>
                   <div>
                     <h4 className="font-semibold">{meeting.title}</h4>
                     <p className="text-sm text-muted-foreground">
-                      {isClient ? format(meeting.startTime, 'p') : '...'}
+                      {isClient ? format(meeting.startTime.toDate(), 'p') : '...'}
                     </p>
                   </div>
                 </div>
@@ -187,7 +205,8 @@ export default function MeetingsFeed() {
             ))}
           </TabsContent>
           <TabsContent value="past" className="space-y-4 pt-4">
-            {pastMeetings.map((meeting) => (
+            {isLoading && <p>Loading...</p>}
+            {!isLoading && pastMeetings.map((meeting) => (
               <div
                 key={meeting.id}
                 className="flex items-center justify-between"
@@ -195,17 +214,17 @@ export default function MeetingsFeed() {
                 <div className="flex items-center gap-4">
                   <div className="flex flex-col items-center opacity-70">
                     <p className="text-sm font-medium">
-                      {isClient ? format(meeting.startTime, 'MMM') : '...'}
+                      {isClient ? format(meeting.startTime.toDate(), 'MMM') : '...'}
                     </p>
                     <p className="text-xl font-bold">
-                      {isClient ? format(meeting.startTime, 'd') : '..'}
+                      {isClient ? format(meeting.startTime.toDate(), 'd') : '..'}
                     </p>
                   </div>
                   <div>
                     <h4 className="font-semibold">{meeting.title}</h4>
                     <p className="text-sm text-muted-foreground">
                       {isClient
-                        ? format(meeting.startTime, 'MM/dd/yyyy')
+                        ? format(meeting.startTime.toDate(), 'MM/dd/yyyy')
                         : '...'}
                     </p>
                   </div>
