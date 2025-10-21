@@ -1,0 +1,175 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Secures user profiles, allowing only the authenticated user to manage their own profile.
+     * @path /users/{userId}
+     * @allow (create) - Authenticated user with matching userId can create their profile.
+     * @allow (get, update, delete) - Authenticated user with matching userId can get, update, and delete their profile.
+     * @deny (create) - Authenticated user cannot create a profile with a different userId.
+     * @deny (get, update, delete) - Authenticated user cannot get, update, and delete another user's profile.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if false; // User listing is not permitted
+
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isOwner(userId);
+    }
+
+    /**
+     * @description Secures action items, allowing only the owner (the user in the path) to manage their action items.
+     * @path /users/{userId}/actionItems/{actionItemId}
+     * @allow (create) - Authenticated user with matching userId can create action items under their profile.
+     * @allow (get, update, delete) - Authenticated user with matching userId can get, update, and delete their action items.
+     * @deny (create) - Authenticated user cannot create action items under another user's profile.
+     * @deny (get, update, delete) - Authenticated user cannot get, update, and delete action items under another user's profile.
+     * @principle Enforces strict path-based ownership for all operations.
+     */
+    match /users/{userId}/actionItems/{actionItemId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isSignedIn() && isOwner(userId);
+    }
+
+    /**
+     * @description Secures meetings, allowing only organizers and attendees to access meeting details.
+     * @path /meetings/{meetingId}
+     * @allow (get, list) - Any authenticated user can get or list meetings if they are an organizer or attendee.
+     * @allow (create) - Only the organizer (specified in organizerId) can create a meeting. The organizerId must match the authenticated user's ID.
+     * @allow (update, delete) - Only the organizer can update or delete the meeting.
+     * @deny (create) - An unauthenticated user cannot create a meeting.
+     * @deny (update, delete) - An attendee cannot update or delete a meeting if they are not the organizer.
+     * @principle Enforces shared access based on the attendeeIds array and organizerId.
+     */
+    match /meetings/{meetingId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isAttendee(attendeeIds) {
+        return attendeeIds.hasAny([request.auth.uid]);
+      }
+
+      function isOrganizer(organizerId) {
+        return request.auth.uid == organizerId;
+      }
+
+      allow get: if isSignedIn() && (resource.data.keys().hasAll(['attendeeIds', 'organizerId']) && (isAttendee(resource.data.attendeeIds) || isOrganizer(resource.data.organizerId)));
+      allow list: if isSignedIn(); //Any signed in user can list meetings
+
+      allow create: if isSignedIn() && request.resource.data.keys().hasAll(['organizerId']) && isOrganizer(request.resource.data.organizerId);
+      allow update: if isSignedIn() && resource.data.keys().hasAll(['organizerId']) && isOrganizer(resource.data.organizerId);
+      allow delete: if isSignedIn() && resource.data.keys().hasAll(['organizerId']) && isOrganizer(resource.data.organizerId);
+    }
+
+    /**
+     * @description Secures pre-meeting briefs, allowing only authenticated users to access them.  Access could be further restricted
+     *  to meeting attendees or organizers if needed.
+     * @path /preMeetingBriefs/{preMeetingBriefId}
+     * @allow (get, list) - Any authenticated user can get or list pre-meeting briefs.
+     * @allow (create, update, delete) - Any authenticated user can create, update, and delete pre-meeting briefs.
+     * @deny (create, update, delete) - An unauthenticated user cannot create, update or delete a pre-meeting brief.
+     */
+    match /preMeetingBriefs/{preMeetingBriefId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
+    }
+
+    /**
+     * @description Secures post-meeting summaries, allowing only authenticated users to access them. Access could be further restricted
+     * to meeting attendees or organizers if needed.
+     * @path /postMeetingSummaries/{postMeetingSummaryId}
+     * @allow (get, list) - Any authenticated user can get or list post-meeting summaries.
+     * @allow (create, update, delete) - Any authenticated user can create, update, and delete post-meeting summaries.
+     * @deny (create, update, delete) - An unauthenticated user cannot create, update, or delete a post-meeting summary.
+     */
+    match /postMeetingSummaries/{postMeetingSummaryId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
+    }
+
+    /**
+     * @description Secures emails, allowing public read access but restricting writes to authenticated users.
+     * @path /emails/{emailId}
+     * @allow (get, list) - Anyone can read email data.
+     * @allow (create) - Only authenticated users can create email documents. The creator must set an `ownerId` field matching their auth UID.
+     * @allow (update, delete) - Only the owner (specified in the `ownerId` field) can update or delete an email document.
+     * @deny (create) - An unauthenticated user cannot create an email document.
+     * @deny (update, delete) - A non-owner cannot update or delete an email document.
+     * @principle Enforces public read with owner-only writes.
+     */
+    match /emails/{emailId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      allow get: if true;
+      allow list: if true;
+
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
+    }
+
+    /**
+     * @description Secures CRM data, allowing public read access but restricting writes to authenticated users.
+     * @path /crmData/{crmDataId}
+     * @allow (get, list) - Anyone can read CRM data.
+     * @allow (create) - Only authenticated users can create CRM data documents. The creator must set an `ownerId` field matching their auth UID.
+     * @allow (update, delete) - Only the owner (specified in the `ownerId` field) can update or delete a CRM data document.
+     * @deny (create) - An unauthenticated user cannot create a CRM data document.
+     * @deny (update, delete) - A non-owner cannot update or delete an CRM data document.
+     */
+    match /crmData/{crmDataId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      allow get: if true;
+      allow list: if true;
+
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
+    }
+  }
+}

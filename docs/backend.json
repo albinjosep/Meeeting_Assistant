@@ -1,0 +1,388 @@
+{
+  "entities": {
+    "Meeting": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Meeting",
+      "type": "object",
+      "description": "Represents a meeting event, storing key details and relationships to associated data.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Meeting entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title or subject of the meeting."
+        },
+        "startTime": {
+          "type": "string",
+          "description": "The date and time when the meeting is scheduled to start, in ISO 8601 format.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "The date and time when the meeting is scheduled to end, in ISO 8601 format.",
+          "format": "date-time"
+        },
+        "organizerId": {
+          "type": "string",
+          "description": "Reference to User. The user who organized the meeting. (Relationship: User 1:N Meeting)"
+        },
+        "attendeeIds": {
+          "type": "array",
+          "description": "References to Users. List of user IDs who are attending the meeting. (Relationship: User N:N Meeting)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "preMeetingBriefId": {
+          "type": "string",
+          "description": "Reference to PreMeetingBrief.  (Relationship: PreMeetingBrief 1:1 Meeting)"
+        },
+        "postMeetingSummaryId": {
+          "type": "string",
+          "description": "Reference to PostMeetingSummary. (Relationship: PostMeetingSummary 1:1 Meeting)"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "startTime",
+        "endTime",
+        "organizerId"
+      ]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the Call Companion application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The user's full name."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "email"
+      ]
+    },
+    "PreMeetingBrief": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PreMeetingBrief",
+      "type": "object",
+      "description": "Represents the pre-meeting brief generated for a specific meeting.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the PreMeetingBrief entity."
+        },
+        "meetingId": {
+          "type": "string",
+          "description": "Reference to Meeting. The meeting this brief is prepared for. (Relationship: Meeting 1:1 PreMeetingBrief)"
+        },
+        "summary": {
+          "type": "string",
+          "description": "The summarized information and talking points for the meeting."
+        },
+        "relevantEmailIds": {
+          "type": "array",
+          "description": "References to Emails. Email IDs considered for the brief. (Relationship: Email 1:N PreMeetingBrief)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "relevantCRMIds": {
+          "type": "array",
+          "description": "References to CRMData. CRM data considered for the brief. (Relationship: CRMData 1:N PreMeetingBrief)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "meetingId",
+        "summary"
+      ]
+    },
+    "PostMeetingSummary": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PostMeetingSummary",
+      "type": "object",
+      "description": "Represents the post-meeting summary generated after a meeting.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the PostMeetingSummary entity."
+        },
+        "meetingId": {
+          "type": "string",
+          "description": "Reference to Meeting. The meeting this summary is generated for. (Relationship: Meeting 1:1 PostMeetingSummary)"
+        },
+        "summary": {
+          "type": "string",
+          "description": "The summarized highlights, decisions, and action items from the meeting."
+        },
+        "actionItemIds": {
+          "type": "array",
+          "description": "References to ActionItem. Action items identified during the meeting. (Relationship: ActionItem 1:N PostMeetingSummary)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "meetingId",
+        "summary"
+      ]
+    },
+    "ActionItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ActionItem",
+      "type": "object",
+      "description": "Represents a specific action item identified during a meeting.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ActionItem entity."
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description of the action item."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Reference to User. The user responsible for completing the action item. (Relationship: User 1:N ActionItem)"
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "The date by which the action item should be completed, in ISO 8601 format.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the action item (e.g., 'To Do', 'In Progress', 'Completed')."
+        }
+      },
+      "required": [
+        "id",
+        "description",
+        "ownerId",
+        "dueDate",
+        "status"
+      ]
+    },
+    "Email": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Email",
+      "type": "object",
+      "description": "Represents an email message, storing relevant details for meeting context.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Email entity."
+        },
+        "sender": {
+          "type": "string",
+          "description": "The email address of the sender."
+        },
+        "recipients": {
+          "type": "array",
+          "description": "A list of email addresses of the recipients.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "subject": {
+          "type": "string",
+          "description": "The subject line of the email."
+        },
+        "body": {
+          "type": "string",
+          "description": "The body content of the email."
+        },
+        "sentDate": {
+          "type": "string",
+          "description": "The date and time when the email was sent, in ISO 8601 format.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "sender",
+        "recipients",
+        "subject",
+        "body",
+        "sentDate"
+      ]
+    },
+    "CRMData": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CRMData",
+      "type": "object",
+      "description": "Represents data fetched from a CRM system, providing context for meetings.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the CRMData entity."
+        },
+        "accountId": {
+          "type": "string",
+          "description": "Identifier for the Account"
+        },
+        "contactId": {
+          "type": "string",
+          "description": "Identifier for the Contact"
+        },
+        "data": {
+          "type": "string",
+          "description": "CRM data represented in JSON format"
+        }
+      },
+      "required": [
+        "id",
+        "data"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles.  This is the root for user-owned data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/actionItems/{actionItemId}",
+        "definition": {
+          "entityName": "ActionItem",
+          "schema": {
+            "$ref": "#/backend/entities/ActionItem"
+          },
+          "description": "Stores action items assigned to a specific user. Path-based ownership ensures only the user can access these action items.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "actionItemId",
+              "description": "The unique identifier for the action item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/meetings/{meetingId}",
+        "definition": {
+          "entityName": "Meeting",
+          "schema": {
+            "$ref": "#/backend/entities/Meeting"
+          },
+          "description": "Stores meeting details, including the organizerId and attendeeIds for authorization. Includes denormalized 'attendeeIds' array for authorization independence.",
+          "params": [
+            {
+              "name": "meetingId",
+              "description": "The unique identifier for the meeting."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/preMeetingBriefs/{preMeetingBriefId}",
+        "definition": {
+          "entityName": "PreMeetingBrief",
+          "schema": {
+            "$ref": "#/backend/entities/PreMeetingBrief"
+          },
+          "description": "Stores pre-meeting briefs. Can be queried for optimization purposes. Consider moving into meeting document.",
+          "params": [
+            {
+              "name": "preMeetingBriefId",
+              "description": "The unique identifier for the pre-meeting brief."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/postMeetingSummaries/{postMeetingSummaryId}",
+        "definition": {
+          "entityName": "PostMeetingSummary",
+          "schema": {
+            "$ref": "#/backend/entities/PostMeetingSummary"
+          },
+          "description": "Stores post-meeting summaries. Can be queried for optimization purposes. Consider moving into meeting document.",
+          "params": [
+            {
+              "name": "postMeetingSummaryId",
+              "description": "The unique identifier for the post-meeting summary."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/emails/{emailId}",
+        "definition": {
+          "entityName": "Email",
+          "schema": {
+            "$ref": "#/backend/entities/Email"
+          },
+          "description": "Stores email data. This is a top-level collection.",
+          "params": [
+            {
+              "name": "emailId",
+              "description": "The unique identifier for the email."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/crmData/{crmDataId}",
+        "definition": {
+          "entityName": "CRMData",
+          "schema": {
+            "$ref": "#/backend/entities/CRMData"
+          },
+          "description": "Stores CRM data.  This is a top-level collection.",
+          "params": [
+            {
+              "name": "crmDataId",
+              "description": "The unique identifier for the CRM data."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support the Call Companion application's core features: Pre-Meeting Brief generation, Live Meeting Cue Cards, Automated Meeting Recaps, CRM and Task Manager Sync, and Action Tracker. The structure prioritizes authorization independence, clarity, and scalability.\n\nAuthorization Independence is achieved by denormalizing necessary authorization data.  For instance, meeting attendees are stored directly within the `meetings` document as the `attendeeIds` array (This is leveraged to avoid `get()` calls in security rules when checking attendee access). Similarly, the organizerId is on the meeting document for simple rule writing.\n\nStructural Segregation is implemented by separating user-owned data (action items) and collaborative data (meetings). This ensures that documents within a collection share the same security requirements, simplifying security rule design and maintenance.\n\nAccess Modeling follows consistent patterns. User-owned data is stored under `/users/{userId}`. Collaborative data, such as `meetings`, use a membership map approach, with attendee lists maintained directly within the document. This supports efficient list operations and avoids complex rule logic based on filtering.\n\nQAPs (Rules Are Not Filters) is achieved with the structure.  List operations on `/users/{userId}/actionItems` are secure because only the user can access this collection.  List operations on `meetings` can be secured by ensuring the current user is in the `attendeeIds` array.\n\nInvariants such as ownership are enforced through the path-based structure (e.g., action items under `/users/{userId}`). Timestamps can be enforced through server-side timestamps and validation rules."
+  }
+}
