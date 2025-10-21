@@ -1,0 +1,285 @@
+'use client';
+import { useState } from 'react';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { meetings, mockTranscript } from '@/lib/data';
+import { format } from 'date-fns';
+import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
+import {
+  BrainCircuit,
+  Calendar,
+  Clock,
+  FileText,
+  Users,
+  Briefcase,
+  CheckCircle,
+  AlertTriangle,
+  ListTodo,
+  Share2,
+} from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '../ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
+import { generatePreMeetingBrief } from '@/ai/flows/generate-pre-meeting-brief';
+import { generateAutomatedMeetingRecap } from '@/ai/flows/generate-automated-meeting-recap';
+import { ScrollArea } from '../ui/scroll-area';
+import { Separator } from '../ui/separator';
+
+type Brief = {
+  brief: string;
+  talkingPoints: string[];
+};
+
+type Recap = {
+  recap: string;
+  decisions: string[];
+  risks: string[];
+  ownerAssignments: Record<string, string>;
+};
+
+export default function MeetingsFeed() {
+  const [brief, setBrief] = useState<Brief | null>(null);
+  const [recap, setRecap] = useState<Recap | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const upcomingMeetings = meetings.filter((m) => m.status === 'upcoming');
+  const pastMeetings = meetings.filter((m) => m.status === 'past');
+
+  const handleGenerateBrief = async () => {
+    setLoading(true);
+    try {
+      const result = await generatePreMeetingBrief({
+        emailData: 'Recent emails with Acme Corp discuss pricing and features.',
+        crmData: 'Acme Corp is a high-value prospect in the final stages.',
+        calendarData: 'Q4 Strategy Review, attendees: Sarah, Tom, Priya.',
+        meetingType: 'internal-sync',
+      });
+      setBrief(result);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGenerateRecap = async () => {
+    setLoading(true);
+    try {
+      const result = await generateAutomatedMeetingRecap({
+        meetingTranscript: mockTranscript,
+      });
+      setRecap(result);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="font-headline">Meetings</CardTitle>
+        <CardDescription>
+          Your upcoming and past meeting intelligence.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Tabs defaultValue="upcoming">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
+            <TabsTrigger value="past">History</TabsTrigger>
+          </TabsList>
+          <TabsContent value="upcoming" className="space-y-4 pt-4">
+            {upcomingMeetings.map((meeting) => (
+              <div
+                key={meeting.id}
+                className="flex items-center justify-between"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="flex flex-col items-center">
+                    <p className="text-sm font-medium text-primary">
+                      {format(meeting.startTime, 'MMM')}
+                    </p>
+                    <p className="text-xl font-bold text-foreground">
+                      {format(meeting.startTime, 'd')}
+                    </p>
+                  </div>
+                  <div>
+                    <h4 className="font-semibold">{meeting.title}</h4>
+                    <p className="text-sm text-muted-foreground">
+                      {format(meeting.startTime, 'p')}
+                    </p>
+                  </div>
+                </div>
+                <Dialog
+                  onOpenChange={(open) => {
+                    if (!open) setBrief(null);
+                  }}
+                >
+                  <DialogTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleGenerateBrief}
+                    >
+                      <BrainCircuit className="mr-2 h-4 w-4" />
+                      Brief
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[625px]">
+                    <DialogHeader>
+                      <DialogTitle className="font-headline">
+                        Pre-Meeting Brief: {meeting.title}
+                      </DialogTitle>
+                    </DialogHeader>
+                    {loading && !brief && <p>Generating brief...</p>}
+                    {brief && (
+                      <ScrollArea className="max-h-[70vh]">
+                        <div className="space-y-6 pr-6">
+                          <div className="space-y-2">
+                            <h3 className="font-semibold flex items-center gap-2">
+                              <Briefcase /> AI Summary
+                            </h3>
+                            <p className="text-sm text-muted-foreground">
+                              {brief.brief}
+                            </p>
+                          </div>
+                          <div className="space-y-2">
+                            <h3 className="font-semibold flex items-center gap-2">
+                              <CheckCircle /> Talking Points
+                            </h3>
+                            <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+                              {brief.talkingPoints.map((point, i) => (
+                                <li key={i}>{point}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+                      </ScrollArea>
+                    )}
+                  </DialogContent>
+                </Dialog>
+              </div>
+            ))}
+          </TabsContent>
+          <TabsContent value="past" className="space-y-4 pt-4">
+            {pastMeetings.map((meeting) => (
+              <div
+                key={meeting.id}
+                className="flex items-center justify-between"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="flex flex-col items-center opacity-70">
+                    <p className="text-sm font-medium">
+                      {format(meeting.startTime, 'MMM')}
+                    </p>
+                    <p className="text-xl font-bold">
+                      {format(meeting.startTime, 'd')}
+                    </p>
+                  </div>
+                  <div>
+                    <h4 className="font-semibold">{meeting.title}</h4>
+                    <p className="text-sm text-muted-foreground">
+                      {format(meeting.startTime, 'PPPP')}
+                    </p>
+                  </div>
+                </div>
+                <Dialog
+                  onOpenChange={(open) => {
+                    if (!open) setRecap(null);
+                  }}
+                >
+                  <DialogTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleGenerateRecap}
+                    >
+                      <FileText className="mr-2 h-4 w-4" />
+                      Recap
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[625px]">
+                    <DialogHeader>
+                      <DialogTitle className="font-headline">
+                        Meeting Recap: {meeting.title}
+                      </DialogTitle>
+                    </DialogHeader>
+                    {loading && !recap && <p>Generating recap...</p>}
+                    {recap && (
+                      <ScrollArea className="max-h-[70vh]">
+                        <div className="space-y-6 pr-6">
+                          <div>
+                            <h3 className="font-semibold flex items-center gap-2 mb-2">
+                              <Briefcase /> AI Recap
+                            </h3>
+                            <p className="text-sm text-muted-foreground">
+                              {recap.recap}
+                            </p>
+                          </div>
+                          <Separator />
+                          <div className="grid grid-cols-2 gap-6">
+                            <div className="space-y-2">
+                              <h3 className="font-semibold flex items-center gap-2">
+                                <CheckCircle /> Decisions
+                              </h3>
+                              <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+                                {recap.decisions.map((d, i) => (
+                                  <li key={i}>{d}</li>
+                                ))}
+                              </ul>
+                            </div>
+                            <div className="space-y-2">
+                              <h3 className="font-semibold flex items-center gap-2">
+                                <AlertTriangle /> Risks
+                              </h3>
+                              <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+                                {recap.risks.map((r, i) => (
+                                  <li key={i}>{r}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          </div>
+                           <Separator />
+                          <div>
+                            <h3 className="font-semibold flex items-center gap-2 mb-2">
+                              <ListTodo /> Action Items
+                            </h3>
+                             <div className="space-y-2">
+                              {Object.entries(recap.ownerAssignments).map(([task, owner]) => (
+                                <div key={task} className="flex justify-between items-center text-sm">
+                                  <p className="text-muted-foreground">{task}</p>
+                                  <p className="font-medium text-foreground">{owner}</p>
+                                </div>
+                              ))}
+                             </div>
+                          </div>
+                           <Separator />
+                           <div className="flex justify-end">
+                            <Button><Share2 className="mr-2 h-4 w-4" /> Sync & Share</Button>
+                           </div>
+                        </div>
+                      </ScrollArea>
+                    )}
+                  </DialogContent>
+                </Dialog>
+              </div>
+            ))}
+          </TabsContent>
+        </Tabs>
+      </CardContent>
+    </Card>
+  );
+}
