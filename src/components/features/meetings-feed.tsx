@@ -357,7 +357,7 @@ export default function MeetingsFeed() {
                           </div>
                            <Separator />
                            <div className="flex justify-end">
-                            <Button onClick={handleSyncAndShare}><Share2 className="mr-2 h-4 w-4" /> Sync & Share</Button>
+                            <Button onClick={handleSyncAndShare}><Share2 className="mr-2 h-4 w-4" /> Sync &amp; Share</Button>
                            </div>
                         </div>
                       </ScrollArea>
