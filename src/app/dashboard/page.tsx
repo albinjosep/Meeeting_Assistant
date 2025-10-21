@@ -6,10 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import {
-  SidebarProvider,
-  SidebarInset,
-} from '@/components/ui/sidebar';
+import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import AppSidebar from '@/components/layout/app-sidebar';
 import Header from '@/components/layout/header';
 import { Calendar, ListTodo } from 'lucide-react';
@@ -26,24 +23,23 @@ export default function DashboardPage() {
   const router = useRouter();
   const firestore = useFirestore();
 
-  const meetingsQuery = useMemoFirebase(() => 
-    user
-      ? query(
-          collection(firestore, 'meetings'),
-          where('attendeeIds', 'array-contains', user.uid)
-        )
-      : null,
+  const meetingsQuery = useMemoFirebase(
+    () =>
+      user && firestore
+        ? query(
+            collection(firestore, 'meetings'),
+            where('attendeeIds', 'array-contains', user.uid)
+          )
+        : null,
     [user, firestore]
   );
   const { data: meetings } = useCollection(meetingsQuery);
 
-  const actionItemsQuery = useMemoFirebase(() => 
-    user
-      ? query(
-          collection(firestore, 'actionItems'),
-          where('ownerId', '==', user.uid)
-        )
-      : null,
+  const actionItemsQuery = useMemoFirebase(
+    () =>
+      user && firestore
+        ? collection(firestore, 'users', user.uid, 'actionItems')
+        : null,
     [user, firestore]
   );
   const { data: actionItems } = useCollection(actionItemsQuery);
@@ -59,9 +55,7 @@ export default function DashboardPage() {
   }
 
   const upcomingMeetings =
-    meetings?.filter(
-      (m) => new Date(m.startTime) > new Date()
-    ).length || 0;
+    meetings?.filter((m) => new Date(m.startTime) > new Date()).length || 0;
   const openActionItems =
     actionItems?.filter((item) => item.status !== 'Done').length || 0;
 
