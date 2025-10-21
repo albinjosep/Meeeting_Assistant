@@ -4,7 +4,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Check } from 'lucide-react';
+import { Check, Cpu, Lock, Merge } from 'lucide-react';
 import React from 'react';
 
 const features = {
@@ -136,6 +136,54 @@ export default function LandingPage() {
                 </ul>
               </div>
             </Card>
+          </div>
+        </div>
+      </section>
+      <section className="w-full py-12 md:py-24 lg:py-32">
+        <div className="container grid items-center gap-6 px-4 md:px-6 lg:grid-cols-2 lg:gap-10">
+          <div className="space-y-2">
+            <h2 className="text-3xl font-bold tracking-tighter md:text-4xl/tight font-headline">
+              Our Technology Focus
+            </h2>
+            <p className="max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
+              Built on a foundation of cutting-edge, secure, and flexible AI to
+              seamlessly integrate into your workflow.
+            </p>
+          </div>
+          <div className="flex flex-col gap-4">
+            <div className="flex items-start gap-4">
+              <div className="bg-primary/10 text-primary p-3 rounded-full">
+                <Cpu className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="text-xl font-bold">Lightweight & Efficient</h3>
+                <p className="text-muted-foreground">
+                  Our LLM is fine-tuned for sales and meeting conversations, ensuring fast and relevant responses without the bloat.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-4">
+              <div className="bg-primary/10 text-primary p-3 rounded-full">
+                <Lock className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="text-xl font-bold">Secure & Private</h3>
+                <p className="text-muted-foreground">
+                  With a privacy-first approach to inference, our platform is enterprise-friendly and keeps your sensitive data safe.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-4">
+              <div className="bg-primary/10 text-primary p-3 rounded-full">
+                <Merge className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="text-xl font-bold">Modular & Integrable</h3>
+                <p className="text-muted-foreground">
+                  Designed with modular APIs, Call Companion can be easily integrated into your existing tools and workflows.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
